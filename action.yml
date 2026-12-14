@@ -1,0 +1,102 @@
+name: "ProofGate — Zero-False-Positive Solidity PR Audit"
+author: "ProofGate"
+description: "Zero-noise Solidity PR security gate backed by 48-feature OWASP 2026 DL + GNN v9.0 + executed Foundry [PASS] PoCs & SARIF 2.1.0."
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  api_url:
+    description: "ProofGate API base URL"
+    required: false
+    default: "http://77.216.245.219.sslip.io"
+  api_key:
+    description: "Optional ProofGate Bearer API key for private repositories and Starter/Pro quotas"
+    required: false
+    default: ""
+  fail_on_proven:
+    description: "Fail the CI check ONLY when an execution-proven exploit ([PASS] PoC) is verified"
+    required: false
+    default: "true"
+  sarif_output:
+    description: "Output path for OASIS SARIF 2.1.0 report (for github/codeql-action/upload-sarif@v3)"
+    required: false
+    default: "proofgate.sarif"
+
+outputs:
+  job_id:
+    description: "ProofGate audit job ID"
+    value: ${{ steps.run_audit.outputs.job_id }}
+  report_url:
+    description: "Shareable ProofGate HTML Security Scorecard URL"
+    value: ${{ steps.run_audit.outputs.report_url }}
+  proven_count:
+    description: "Count of execution-proven exploitable vulnerabilities"
+    value: ${{ steps.run_audit.outputs.proven_count }}
+  sarif_file:
+    description: "Generated SARIF 2.1.0 report path"
+    value: ${{ inputs.sarif_output }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run ProofGate Execution-Verified Audit
+      id: run_audit
+      shell: bash
+      env:
+        PG_API_URL: ${{ inputs.api_url }}
+        PG_API_KEY: ${{ inputs.api_key }}
+        PG_FAIL_ON_PROVEN: ${{ inputs.fail_on_proven }}
+        PG_SARIF_OUT: ${{ inputs.sarif_output }}
+        GH_REPO: ${{ github.repository }}
+        GH_PR_NUM: ${{ github.event.pull_request.number }}
+      run: |
+        python3 - <<'PY'
+        import json, os, sys, time, urllib.request
+
+        base = os.environ["PG_API_URL"].rstrip("/")
+        api_key = os.environ.get("PG_API_KEY", "").strip()
+        repo = os.environ["GH_REPO"]
+        pr_num = os.environ.get("GH_PR_NUM", "").strip()
+        target_url = f"https://github.com/{repo}/pull/{pr_num}" if pr_num else f"https://github.com/{repo}"
+
+        endpoint = f"{base}/api/v1/audit" if api_key else f"{base}/api/demo/audit"
+        headers = {"Content-Type": "application/json", "User-Agent": "ProofGate-GitHub-Action/1.0"}
+        if api_key:
+            headers["Authorization"] = f"Bearer {api_key}"
+
+        req = urllib.request.Request(endpoint, data=json.dumps({"repo_url": target_url}).encode(), headers=headers)
+        res = json.loads(urllib.request.urlopen(req, timeout=30).read().decode())
+        job_id = res["job_id"]
+        report_url = f"{base}/reports/{job_id}"
+        print(f"[ProofGate] Started audit {job_id} for {target_url}")
+
+        jd = {}
+        for _ in range(90):
+            time.sleep(3)
+            jd = json.loads(urllib.request.urlopen(f"{base}/api/jobs/{job_id}", timeout=20).read().decode())
+            if jd.get("status") in ("completed", "failed"):
+                break
+
+        if jd.get("status") != "completed":
+            print(f"[ProofGate] Audit did not complete: {jd.get('error') or jd.get('status')}")
+            sys.exit(1)
+
+        sarif_raw = urllib.request.urlopen(f"{base}/api/jobs/{job_id}/sarif", timeout=20).read().decode()
+        with open(os.environ["PG_SARIF_OUT"], "w", encoding="utf-8") as fh:
+            fh.write(sarif_raw)
+
+        proven = int(jd.get("proven_count", 0))
+        print(f"[ProofGate] {jd.get('summary')} | Report: {report_url}")
+
+        gh_out = os.environ.get("GITHUB_OUTPUT")
+        if gh_out:
+            with open(gh_out, "a", encoding="utf-8") as fh:
+                fh.write(f"job_id={job_id}\n")
+                fh.write(f"report_url={report_url}\n")
+                fh.write(f"proven_count={proven}\n")
+
+        if proven > 0 and os.environ.get("PG_FAIL_ON_PROVEN", "true").lower() == "true":
+            print(f"::error::ProofGate proved {proven} exploitable vulnerability(s). See {report_url}")
+            sys.exit(1)
+        PY
