@@ -1,6 +1,6 @@
 # ProofGate — Zero-False-Positive Solidity PR Security Gate
 
-[![ProofGate Verified](http://77.216.245.219.sslip.io/badge/transmissions11/solmate.svg)](http://77.216.245.219.sslip.io/audit/transmissions11/solmate)
+[![ProofGate Verified](https://proofgate.argon5.com/badge/transmissions11/solmate.svg)](https://proofgate.argon5.com/audit/transmissions11/solmate)
 
 **Stop drowning in 30+ hallucinated AI code-review warnings.**  
 **ProofGate** audits every Solidity Pull Request using a 3-stage neuro-symbolic pipeline and **ONLY blocks a merge when our Foundry sandbox compiles and executes a passing exploit PoC (`[PASS]`) or deterministic storage-collision proof**.
@@ -44,7 +44,7 @@ jobs:
           fail_on_proven: "true"
 
       - name: Upload SARIF 2.1.0 to GitHub Code Scanning
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         if: always()
         with:
           sarif_file: ${{ steps.proofgate.outputs.sarif_file }}
@@ -58,7 +58,7 @@ jobs:
 Add a dynamically updated ProofGate badge linked to your public Security Scorecard:
 
 ```markdown
-[![ProofGate](http://77.216.245.219.sslip.io/badge/YOUR_ORG/YOUR_REPO.svg)](http://77.216.245.219.sslip.io/audit/YOUR_ORG/YOUR_REPO)
+[![ProofGate](https://proofgate.argon5.com/badge/YOUR_ORG/YOUR_REPO.svg)](https://proofgate.argon5.com/audit/YOUR_ORG/YOUR_REPO)
 ```
 
 ---
@@ -70,19 +70,20 @@ Add a dynamically updated ProofGate badge linked to your public Security Scoreca
 | `api_key` | `""` | Bearer API key (`pg_live_...`) for Starter/Pro plans & private repos (free tier works on public repos with no key). |
 | `fail_on_proven` | `"true"` | Exit non-zero **only** when an execution-verified exploit (`[PASS]` PoC) is proven. |
 | `sarif_output` | `"proofgate.sarif"` | File path for generated SARIF 2.1.0 report. |
-| `api_url` | `http://77.216.245.219.sslip.io` | ProofGate endpoint URL. |
+| `api_url` | `https://proofgate.argon5.com` | ProofGate endpoint URL. |
 
 | Output | Description |
 |---|---|
 | `job_id` | Unique ProofGate audit job ID. |
 | `report_url` | Direct URL to HTML Security Scorecard & downloadable Markdown/PoC. |
 | `proven_count` | Number of execution-proven exploits (`0` = verified pass). |
-| `sarif_file` | Path to SARIF 2.1.0 file ready for `upload-sarif@v3`. |
+| `sarif_file` | Path to SARIF 2.1.0 file ready for `upload-sarif@v4`. |
 
 ---
 
 ## Pricing & Live Demo
 
-- **Free / Open Source:** 3 public repo/PR audits per month + SARIF + README Badge — [Try Free Now](http://77.216.245.219.sslip.io/)
+- **Free / Open Source:** 3 public repo/PR audits per month + SARIF + README Badge — [Try Free Now](https://proofgate.argon5.com/)
 - **Starter Team (`$299/mo`):** 30 PR audits/month, GitHub Webhook gate, Foundry PoCs — instant USDC checkout on Base (`<$0.01` gas), Arbitrum, or Ethereum.
 - **Pro Protocol (`$799/mo`):** 120 PR audits/month, 5-chain Mainnet-Fork PoCs, custom stateful invariant fuzzing, private repo API key.
+- **Pre-Launch Single Audit Pass ($49 one-time):** 1 deep PR/repo audit + Foundry Mainnet-Fork PoC.
