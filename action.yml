@@ -9,7 +9,7 @@ inputs:
   api_url:
     description: "ProofGate API base URL"
     required: false
-    default: "http://77.216.245.219.sslip.io"
+    default: "https://proofgate.argon5.com"
   api_key:
     description: "Optional ProofGate Bearer API key for private repositories and Starter/Pro quotas"
     required: false
@@ -19,7 +19,7 @@ inputs:
     required: false
     default: "true"
   sarif_output:
-    description: "Output path for OASIS SARIF 2.1.0 report (for github/codeql-action/upload-sarif@v3)"
+    description: "Output path for OASIS SARIF 2.1.0 report (for github/codeql-action/upload-sarif@v4)"
     required: false
     default: "proofgate.sarif"
 
