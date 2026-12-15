@@ -1,6 +1,6 @@
-name: "ProofGate — Zero-False-Positive Solidity PR Audit"
+name: "ProofGate — PoC-Verified Solidity PR Audit"
 author: "ProofGate"
-description: "Zero-false-positive Solidity PR security gate: OWASP 2026 DL + GNN v9.0 + executed Foundry [PASS] PoCs & SARIF 2.1.0."
+description: "PoC-verified Solidity PR security gate: blocks only on executed Foundry [PASS] exploits. SARIF 2.1.0 output."
 branding:
   icon: "shield"
   color: "blue"

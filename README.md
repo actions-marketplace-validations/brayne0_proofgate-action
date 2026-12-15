@@ -1,14 +1,16 @@
-# ProofGate — Zero-False-Positive Solidity PR Security Gate
+# ProofGate — PoC-Verified Solidity PR Security Gate
 
 [![ProofGate Verified](https://proofgate.argon5.com/badge/transmissions11/solmate.svg)](https://proofgate.argon5.com/audit/transmissions11/solmate)
 
-**Stop drowning in 30+ hallucinated AI code-review warnings.**  
+**Cut the noise of unverified AI code-review warnings.**  
 **ProofGate** audits every Solidity Pull Request using a 3-stage neuro-symbolic pipeline and **ONLY blocks a merge when our Foundry sandbox compiles and executes a passing exploit PoC (`[PASS]`) or deterministic storage-collision proof**.
 
-- **Zero-Leakage ML/DL PR-Diff Engine:** 48 OWASP Smart Contract Top 10 (2026) features + PyTorch SE-ResNet / RandomForest / ExtraTrees ONNX ensemble (`0.9465` ROC-AUC classic, `0.7914` ROC-AUC / `0.4355` PR-AUC on untouched future Sherlock blind holdout).
+- **Leakage-controlled ML/DL PR-Diff Engine:** 48 OWASP Smart Contract Top 10 (2026) features + PyTorch SE-ResNet / RandomForest / ExtraTrees ONNX ensemble (`0.9465` ROC-AUC classic, `0.7914` ROC-AUC / `0.4355` PR-AUC on untouched future Sherlock blind holdout).
 - **Cross-Contract Graph Neural Network (GNN v9.0):** 46-feature contract call/data-flow graph triage + multi-agent adversarial review.
 - **Native GitHub Code Scanning (SARIF 2.1.0):** Exports standard OASIS SARIF mapped to OWASP SC01–SC06.
 - **Zero Data Retention:** Ephemeral workspaces deleted immediately upon audit completion. Customer code is never used for training.
+
+> **Honest scope note:** only an *executed* exploit PoC (`[PASS]`) or a deterministic storage-collision proof blocks a merge. Heuristic/advisory findings are non-blocking and can include false positives. Benchmarks are measured on held-out historical data and are not a guarantee on your code.
 
 ---
 
@@ -35,7 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Run ProofGate Zero-FP Audit
+      - name: Run ProofGate PoC-Verified Audit
         id: proofgate
         uses: brayne0/proofgate-action@v1
         with:
